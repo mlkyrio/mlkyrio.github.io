@@ -12,10 +12,10 @@
     root.dataset.theme = normalized;
     themeButton.setAttribute('aria-label', 'Switch to ' + (normalized === 'dark' ? 'light' : 'dark') + ' theme');
     themeColor.content = normalized === 'dark' ? '#0a0a0b' : '#f3f3f4';
-    if (save) {try {localStorage.setItem('ml-theme', normalized)} catch(e){}}
+    if (save) { try { localStorage.setItem('ml-theme', normalized) } catch (e) { } }
   }
   let stored;
-  try {stored = localStorage.getItem('ml-theme')} catch(e){}
+  try { stored = localStorage.getItem('ml-theme') } catch (e) { }
   setTheme(stored || 'dark', false);
   themeButton.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
@@ -28,14 +28,14 @@
   }
   menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', e => {if(e.key === 'Escape' && nav.classList.contains('open')) {setMenu(false);menu.focus()}});
-  document.addEventListener('pointerdown', e => {if (!nav.contains(e.target) && !menu.contains(e.target)) setMenu(false)});
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus() } });
+  document.addEventListener('pointerdown', e => { if (!nav.contains(e.target) && !menu.contains(e.target)) setMenu(false) });
 
   const reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window && !reduce.matches) {
     const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {if (entry.isIntersecting) {entry.target.classList.add('visible');observer.unobserve(entry.target)}});
-    }, {threshold: 0.12, rootMargin: '0px 0px -14px 0px'});
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target) } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -14px 0px' });
     reveals.forEach(el => observer.observe(el));
   } else reveals.forEach(el => el.classList.add('visible'));
 
@@ -45,7 +45,7 @@
   let tick = false;
   function updateScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
-    progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0,scrollY / max)) : 0) + ')';
+    progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) + ')';
     let current = 'home';
     for (const section of sections) if (section.getBoundingClientRect().top <= Math.min(260, innerHeight * 0.34)) current = section.id;
     if (max > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 5) current = 'contact';
@@ -56,34 +56,34 @@
     });
     tick = false;
   }
-  function queueScroll(){if(!tick){tick=true;requestAnimationFrame(updateScroll)}}
-  window.addEventListener('scroll',queueScroll,{passive:true});
-  window.addEventListener('resize',queueScroll);
+  function queueScroll() { if (!tick) { tick = true; requestAnimationFrame(updateScroll) } }
+  window.addEventListener('scroll', queueScroll, { passive: true });
+  window.addEventListener('resize', queueScroll);
   updateScroll();
 
   if (fine.matches && !reduce.matches) {
     document.querySelectorAll('.spotlight').forEach(card => {
       card.addEventListener('pointermove', event => {
         const bounds = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (event.clientX-bounds.left)+'px');
-        card.style.setProperty('--my', (event.clientY-bounds.top)+'px');
+        card.style.setProperty('--mx', (event.clientX - bounds.left) + 'px');
+        card.style.setProperty('--my', (event.clientY - bounds.top) + 'px');
       });
     });
     const visual = document.querySelector('[data-tilt]');
     const frame = visual.querySelector('.visual-frame');
     visual.addEventListener('pointermove', event => {
       const r = visual.getBoundingClientRect();
-      const x=(event.clientX-r.left)/r.width-.5;
-      const y=(event.clientY-r.top)/r.height-.5;
-      frame.style.transform='rotateX('+(-y*7)+'deg) rotateY('+(x*7)+'deg)';
+      const x = (event.clientX - r.left) / r.width - .5;
+      const y = (event.clientY - r.top) / r.height - .5;
+      frame.style.transform = 'rotateX(' + (-y * 7) + 'deg) rotateY(' + (x * 7) + 'deg)';
     });
-    visual.addEventListener('pointerleave',()=>frame.style.transform='');
+    visual.addEventListener('pointerleave', () => frame.style.transform = '');
   }
   const hero = document.querySelector('.hero-art');
-  const loaded = () => {if(hero.naturalWidth) hero.classList.add('is-loaded')};
-  hero.addEventListener('load',loaded);
+  const loaded = () => { if (hero.naturalWidth) hero.classList.add('is-loaded') };
+  hero.addEventListener('load', loaded);
   if (hero.complete) loaded();
-  hero.addEventListener('error', () => {hero.hidden=true});
+  hero.addEventListener('error', () => { hero.hidden = true });
 
   const toast = document.querySelector('.toast');
   let toastTimer;
@@ -91,28 +91,28 @@
     toast.textContent = message;
     toast.classList.add('visible');
     clearTimeout(toastTimer);
-    toastTimer=setTimeout(()=>toast.classList.remove('visible'),2500);
+    toastTimer = setTimeout(() => toast.classList.remove('visible'), 2500);
   }
   document.querySelectorAll('[data-copy]').forEach(button => {
     button.addEventListener('click', async () => {
       const value = button.dataset.copy;
       let copied = false;
       if (navigator.clipboard && window.isSecureContext) {
-        try {await navigator.clipboard.writeText(value);copied=true} catch(e){}
+        try { await navigator.clipboard.writeText(value); copied = true } catch (e) { }
       }
-      if(!copied) {
-        const field=document.createElement('textarea');
-        field.value=value;
-        field.style.cssText='position:fixed;left:-9999px;top:0';
+      if (!copied) {
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.style.cssText = 'position:fixed;left:-9999px;top:0';
         document.body.append(field);
         field.select();
-        try {copied=document.execCommand('copy')} catch(e){}
-        field.remove();button.focus();
+        try { copied = document.execCommand('copy') } catch (e) { }
+        field.remove(); button.focus();
       }
-      if(copied) {
-        button.textContent='Copied';
+      if (copied) {
+        button.textContent = 'Copied';
         notify('Email address copied.');
-        setTimeout(()=>button.textContent='Copy',1800);
+        setTimeout(() => button.textContent = 'Copy', 1800);
       } else notify('Could not copy. Select the email address to copy manually.');
     });
   });
